@@ -1,0 +1,16 @@
+{
+  "name": "plateau-avis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Le Carnet de partie — un formulaire public pour noter et commenter les jeux de société. Node + SQLite, zéro dépendance.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

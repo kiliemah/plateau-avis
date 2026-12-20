@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Carnet de partie — les avis sur les jeux de société</title>
+  <meta name="description" content="Notez les jeux de société que vous avez essayés et lisez les avis des autres joueurs.">
+  <meta name="theme-color" content="#1E5A4B">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#formulaire">Aller au formulaire</a>
+
+  <header class="masthead">
+    <div class="masthead__inner">
+      <p class="wordmark">Le Carnet de partie</p>
+      <p class="tally"><span id="review-count">0</span> avis au compteur</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Quel jeu vous a marqué&nbsp;?</h1>
+      <p class="lede">Une partie mémorable, une belle déception, un coup de cœur&nbsp;: racontez-la en quelques lignes pour éclairer les prochains joueurs.</p>
+    </section>
+
+    <div class="layout">
+      <section class="panel" id="formulaire" aria-labelledby="form-title">
+        <h2 id="form-title">Laisser un avis</h2>
+
+        <form id="review-form" novalidate>
+          <div class="pair">
+            <div class="field">
+              <label for="game">Nom du jeu</label>
+              <input id="game" name="game" type="text" maxlength="80" autocomplete="off" placeholder="ex. Les Aventuriers du Rail" required aria-describedby="game-error">
+              <p class="error" id="game-error" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="author">Prénom <span class="optional">(facultatif)</span></label>
+              <input id="author" name="author" type="text" maxlength="50" autocomplete="given-name" placeholder="Anonyme">
+              <p class="error" id="author-error" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <fieldset class="field">
+            <legend>Votre note</legend>
+            <p class="hint" id="rating-hint">1 = à oublier, 5 = à sortir chaque semaine</p>
+            <div class="tokens">
+              <label class="token"><input class="sr-only" type="radio" name="rating" value="1"><span>1</span></label>
+              <label class="token"><input class="sr-only" type="radio" name="rating" value="2"><span>2</span></label>
+              <label class="token"><input class="sr-only" type="radio" name="rating" value="3"><span>3</span></label>
+              <label class="token"><input class="sr-only" type="radio" name="rating" value="4"><span>4</span></label>
+              <label class="token"><input class="sr-only" type="radio" name="rating" value="5"><span>5</span></label>
+            </div>
+            <p class="error" id="rating-error" role="alert" hidden></p>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Vous le recommandez&nbsp;?</legend>
+            <div class="pills">
+              <label class="pill"><input class="sr-only" type="radio" name="recommend" value="oui"><span>Oui</span></label>
+              <label class="pill"><input class="sr-only" type="radio" name="recommend" value="peut-etre"><span>Peut-être</span></label>
+              <label class="pill"><input class="sr-only" type="radio" name="recommend" value="non"><span>Non</span></label>
+            </div>
+            <p class="error" id="recommend-error" role="alert" hidden></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="comment">Votre avis</label>
+            <textarea id="comment" name="comment" rows="3" maxlength="1500" required placeholder="Ce qui vous a plu, ce qui vous a agacé, à combien vous y avez joué…" aria-describedby="comment-count comment-error"></textarea>
+            <p class="counter" id="comment-count">0 / 1500</p>
+            <p class="error" id="comment-error" role="alert" hidden></p>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="website">Ne pas remplir ce champ</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <button class="submit" type="submit">Publier mon avis</button>
+          <p class="status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="wall" aria-labelledby="wall-title">
+        <div class="wall__head">
+          <h2 id="wall-title">Derniers avis</h2>
+          <p class="average" id="average" hidden></p>
+        </div>
+        <p class="empty" id="empty-state">Aucun avis pour l’instant. Soyez la première personne à en publier un.</p>
+        <ol class="reviews" id="reviews"></ol>
+        <button class="more" id="load-more" type="button" hidden>Voir plus d’avis</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Le Carnet de partie — un carnet partagé par les joueurs de jeux de société.</p>
+  </footer>
+</body>
+</html>
