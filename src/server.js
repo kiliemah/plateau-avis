@@ -1,20 +1,26 @@
 import { createServer } from './app.js';
-import { openDb } from './db.js';
+import { createStore } from './db.js';
 
 const port = Number.parseInt(process.env.PORT ?? '3000', 10);
-const databasePath = process.env.DATABASE_PATH ?? 'data/reviews.db';
+const store = createStore(process.env.DATABASE_URL);
 
-const db = openDb(databasePath);
-const server = createServer({ db });
+try {
+  await store.init();
+} catch (err) {
+  console.error('Impossible de préparer la base PostgreSQL :', err.message);
+  process.exit(1);
+}
+
+const server = createServer({ store });
 
 server.listen(port, '0.0.0.0', () => {
-  console.log(`Le Carnet de partie — écoute sur http://0.0.0.0:${port} (base : ${databasePath})`);
+  console.log(`Le Carnet de partie — écoute sur http://0.0.0.0:${port} (base : PostgreSQL)`);
 });
 
 function shutdown() {
-  server.close(() => {
+  server.close(async () => {
     try {
-      db.close();
+      await store.close();
     } catch {
       /* already closed */
     }

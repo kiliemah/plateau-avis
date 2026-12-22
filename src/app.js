@@ -2,7 +2,6 @@ import { createServer as createHttpServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { validateReview } from './validate.js';
-import { insertReview, listReviews } from './db.js';
 import { createRateLimiter } from './rate-limit.js';
 
 const PUBLIC_DIR = path.join(import.meta.dirname, '..', 'public');
@@ -29,7 +28,7 @@ const SECURITY_HEADERS = {
 };
 
 export function createServer({
-  db,
+  store,
   publicDir = PUBLIC_DIR,
   rateLimiter = createRateLimiter(),
   now = () => new Date(),
@@ -39,7 +38,7 @@ export function createServer({
     try {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname.startsWith('/api/')) {
-        await handleApi(req, res, url, { db, rateLimiter, now });
+        await handleApi(req, res, url, { store, rateLimiter, now });
       } else {
         await handleStatic(req, res, url, publicDir);
       }
@@ -57,31 +56,31 @@ export function createServer({
 
 /* ---------------------------------- API ---------------------------------- */
 
-async function handleApi(req, res, url, { db, rateLimiter, now }) {
+async function handleApi(req, res, url, { store, rateLimiter, now }) {
   if (url.pathname === '/api/health') {
     if (req.method !== 'GET') return sendJson(res, 405, { error: 'Méthode non autorisée.' }, { Allow: 'GET' });
     return sendJson(res, 200, { status: 'ok' });
   }
 
   if (url.pathname === '/api/reviews') {
-    if (req.method === 'GET') return listRoute(res, url, db);
-    if (req.method === 'POST') return createRoute(req, res, db, rateLimiter, now);
+    if (req.method === 'GET') return listRoute(res, url, store);
+    if (req.method === 'POST') return createRoute(req, res, store, rateLimiter, now);
     return sendJson(res, 405, { error: 'Méthode non autorisée.' }, { Allow: 'GET, POST' });
   }
 
   return sendJson(res, 404, { error: 'Ressource inconnue.' });
 }
 
-function listRoute(res, url, db) {
+async function listRoute(res, url, store) {
   const rawLimit = Number.parseInt(url.searchParams.get('limit') ?? '', 10);
   const rawOffset = Number.parseInt(url.searchParams.get('offset') ?? '', 10);
   const limit = Number.isInteger(rawLimit) ? Math.min(Math.max(rawLimit, 1), MAX_LIMIT) : DEFAULT_LIMIT;
   const offset = Number.isInteger(rawOffset) && rawOffset > 0 ? rawOffset : 0;
-  const { reviews, total, average } = listReviews(db, { limit, offset });
+  const { reviews, total, average } = await store.listReviews({ limit, offset });
   return sendJson(res, 200, { reviews, total, average, limit, offset });
 }
 
-async function createRoute(req, res, db, rateLimiter, now) {
+async function createRoute(req, res, store, rateLimiter, now) {
   const contentType = (req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
   if (contentType !== 'application/json') {
     return sendJson(res, 415, { error: 'Le contenu doit être envoyé en JSON.' });
@@ -111,7 +110,7 @@ async function createRoute(req, res, db, rateLimiter, now) {
     return sendJson(res, 201, { review: null });
   }
 
-  const review = insertReview(db, result.value, now().toISOString());
+  const review = await store.insertReview(result.value, now().toISOString());
   return sendJson(res, 201, { review });
 }
 
